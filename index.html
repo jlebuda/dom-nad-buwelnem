@@ -52,6 +52,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .links{ display:flex; gap:30px; font-size:0.92rem; }
   .links a{ text-decoration:none; color:var(--ink-soft); transition:color 0.15s ease; }
   .links a:hover{ color:var(--accent); }
+  .links a.login-link, .mobile-nav a.login-link{ display:inline-flex; align-items:center; gap:7px; }
+  .mobile-nav a.login-link{ display:flex; }
   .nav-right{ display:flex; align-items:center; gap:18px; }
   .lang-toggle{
     font-family:var(--font-warm); font-size:0.8rem; background:none; border:none; cursor:pointer;
@@ -289,6 +291,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a href="#okolica" data-pl="Okolica" data-en="Surroundings">Okolica</a>
         <a href="#opinie" data-pl="Oczami Gości" data-en="Guest Reviews">Oczami Gości</a>
         <a href="#kontakt" data-pl="Kontakt" data-en="Contact">Kontakt</a>
+        <a href="intranet.html" class="login-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Login</a>
       </nav>
       <div class="nav-right">
         <button class="lang-toggle" id="langToggle" aria-label="Zmień język strony">
@@ -304,6 +307,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#okolica" data-pl="Okolica" data-en="Surroundings">Okolica</a>
       <a href="#opinie" data-pl="Oczami Gości" data-en="Guest Reviews">Oczami Gości</a>
       <a href="#kontakt" data-pl="Kontakt" data-en="Contact">Kontakt</a>
+      <a href="intranet.html" class="login-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Login</a>
     </nav>
   </header>
 
