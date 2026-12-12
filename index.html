@@ -239,6 +239,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .contact-social svg{ flex-shrink:0; }
   .contact-map{ width:100%; aspect-ratio:16/9; margin-top:48px; background:var(--bg-soft); overflow:hidden; }
   @media (max-width:640px){ .contact-map{ aspect-ratio:4/5; } }
+  .contact-map iframe{ width:100%; height:100%; border:0; display:block; filter:grayscale(1) contrast(1.05); }
+  .map-link{ margin:14px 0 0; font-family:var(--font-warm); font-size:0.9rem; }
+  .map-link a{ color:var(--ink-soft); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; transition:color .15s ease; }
+  .map-link a:hover{ color:var(--accent); }
   .contact-line{ font-family:var(--font-display); font-size:clamp(1.6rem,3vw,2.2rem); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:18px; display:inline-block; width:fit-content; }
   .contact-line:hover{ color:var(--ink-soft); }
   .contact-hint{ font-family:var(--font-warm); font-size:0.9rem; color:var(--ink-faint); max-width:50ch; }
@@ -518,7 +522,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <img src="images/house-badge.jpg" alt="Dom nad Buwełnem — szkic" class="contact-house-img">
       </div>
     </div>
-    <div id="map" class="contact-map" role="application" aria-label="Mapa lokalizacji domu"></div>
+    <div id="map" class="contact-map">
+      <iframe title="Mapa lokalizacji domu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+        src="https://maps.google.com/maps?q=Marcinowa+Wola+9C,+11-513+Marcinowa+Wola,+Polska&amp;hl=pl&amp;z=14&amp;output=embed"></iframe>
+    </div>
+    <p class="map-link"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Marcinowa+Wola+9C,+11-513+Marcinowa+Wola,+Polska" target="_blank" rel="noopener" data-pl="Otwórz nawigację w Google Maps ↗" data-en="Open directions in Google Maps ↗">Otwórz nawigację w Google Maps ↗</a></p>
   </section>
 
   <footer>
@@ -927,138 +935,8 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'ArrowLeft'){ galleryIndex = (galleryIndex - 1 + galleryImgs.length) % galleryImgs.length; showGalleryImage(); }
 });
 
-/* ---------- MAPA GOOGLE ---------- */
-const HOUSE_ADDRESS = 'Marcinowa Wola 9C, 11-513 Marcinowa Wola, Polska';
-
-const mapMonoStyles = [
-  { elementType: 'geometry', stylers: [{ color: '#f5f4f2' }] },
-  { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#6e6e6c' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#ffffff' }] },
-  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#c9c8c4' }] },
-  { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#f5f4f2' }] },
-  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#e5e4e0' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
-  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#dedcd9' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#e9e8e4' }] },
-  { featureType: 'road.arterial', elementType: 'labels.text.fill', stylers: [{ color: '#9c9c9a' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c7c6c1' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#9c9c9a' }] },
-];
-
-/* ---------- OPINIE Z GOOGLE (Places API, na żywo, bez zapisywania) ---------- */
-const GOOGLE_PLACE_ID = 'ChIJVSSALQCN4UYR1GD68vi254k';
-let mapsReady = false, reviewsSectionSeen = false, googleReviewsStarted = false;
-
-async function loadGoogleReviews(){
-  try {
-    if(!(window.google && google.maps.places && google.maps.places.Place)) throw new Error('Biblioteka Places niedostępna');
-    const place = new google.maps.places.Place({ id: GOOGLE_PLACE_ID, requestedLanguage: 'en' });
-    await place.fetchFields({ fields: ['reviews', 'googleMapsURI'] });
-    const mapsUri = safeHttps(place.googleMapsURI);
-    const txt = v => (v && typeof v === 'object') ? (v.text || '') : (v || '');
-    let added = 0;
-    (place.reviews || []).forEach(rv => {
-      const translated = String(txt(rv.text)).trim();
-      const original = String(txt(rv.originalText)).trim() || translated;
-      if(!original) return;
-      const attr = rv.authorAttribution || {};
-      reviews.push({
-        name: attr.displayName || 'Google',
-        authorUri: safeHttps(attr.uri),
-        countryPl: '', countryEn: '', flag: '',
-        platform: 'Google',
-        rating: rv.rating,
-        mapsUri: mapsUri,
-        quotePl: original,
-        quoteEn: translated || original
-      });
-      added++;
-    });
-    if(added){ renderDots(); renderReview(); }
-  } catch(err){
-    console.warn('Nie udało się pobrać opinii z Google:', err);
-  }
-}
-function maybeLoadGoogleReviews(){
-  if(mapsReady && reviewsSectionSeen && !googleReviewsStarted){
-    googleReviewsStarted = true;
-    loadGoogleReviews();
-  }
-}
-(function(){
-  const sec = document.getElementById('opinie');
-  if(!sec) return;
-  if('IntersectionObserver' in window){
-    const io = new IntersectionObserver(entries => {
-      if(entries.some(e => e.isIntersecting)){ reviewsSectionSeen = true; io.disconnect(); maybeLoadGoogleReviews(); }
-    }, { rootMargin: '400px 0px' });
-    io.observe(sec);
-  } else {
-    reviewsSectionSeen = true;
-  }
-})();
-
-function initMap(){
-  mapsReady = true;
-  maybeLoadGoogleReviews();
-  const mapDiv = document.getElementById('map');
-  if(!mapDiv) return;
-
-  const map = new google.maps.Map(mapDiv, {
-    zoom: 14,
-    center: { lat: 53.95, lng: 21.85 }, // przybliżony środek Mazur, podmieniany po geokodowaniu
-    styles: mapMonoStyles,
-    mapTypeControl: false,
-    streetViewControl: false,
-    fullscreenControl: true,
-    zoomControl: true,
-  });
-
-  const geocoder = new google.maps.Geocoder();
-  geocoder.geocode({ address: HOUSE_ADDRESS }, (results, status) => {
-    if(status !== 'OK' || !results[0]){
-      console.warn('Geokodowanie adresu nie powiodło się:', status);
-      return;
-    }
-    const loc = results[0].geometry.location;
-    map.setCenter(loc);
-
-    const marker = new google.maps.Marker({
-      position: loc,
-      map: map,
-      title: 'Dom nad Buwełnem',
-      icon: {
-        url: 'images/logo.png',
-        scaledSize: new google.maps.Size(46, 46),
-      },
-    });
-
-    const mapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(HOUSE_ADDRESS);
-
-    function infoContent(){
-      const l = lang();
-      return `
-        <div style="font-family:var(--font-warm,sans-serif); max-width:230px; padding:2px;">
-          <p style="font-family:var(--font-display,serif); font-size:1.15rem; margin:0 0 6px; color:#131313;">Dom nad Buwełnem</p>
-          <p style="font-size:0.82rem; color:#6E6E6C; margin:0 0 14px; line-height:1.4;">${l==='pl' ? 'Marcinowa Wola 9C, 11-513 Marcinowa Wola' : 'Marcinowa Wola 9C, 11-513 Marcinowa Wola, Poland'}</p>
-          <a href="${mapsUrl}" target="_blank" rel="noopener" class="cta" style="display:inline-block; font-size:0.82rem; padding:9px 16px;">${l==='pl' ? 'Otwórz nawigację w Google Maps' : 'Open directions in Google Maps'}</a>
-        </div>`;
-    }
-
-    const infoWindow = new google.maps.InfoWindow({ content: infoContent() });
-    marker.addListener('click', () => { infoWindow.setContent(infoContent()); infoWindow.open(map, marker); });
-
-    // otwórz od razu po załadowaniu
-    infoWindow.open(map, marker);
-  });
-}
-window.initMap = initMap;
 </script>
 
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA9NJKSxmTCYO_xLswpijMT2-rHq9iOQqI&libraries=places&callback=initMap"></script>
 
 </body>
 </html>
